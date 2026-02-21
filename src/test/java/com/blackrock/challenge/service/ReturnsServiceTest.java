@@ -28,20 +28,21 @@ public class ReturnsServiceTest {
 
     @Test
     public void testCalculateNpsReturns() {
-        ReturnsRequestDTO request = new ReturnsRequestDTO();
-        request.setAge(29);
-        request.setWage(600000);
-        request.setInflation(5.5);
-        request.setQ(Collections.emptyList());
-        request.setP(Collections.emptyList());
-        request.setK(Collections.emptyList());
-        request.setTransactions(Collections.emptyList());
+        ReturnsRequestDTO request = ReturnsRequestDTO.builder()
+                .age(29)
+                .wage(600000)
+                .inflation(5.5)
+                .q(Collections.emptyList())
+                .p(Collections.emptyList())
+                .k(Collections.emptyList())
+                .transactions(Collections.emptyList())
+                .build();
 
         when(transactionService.filterTransactions(any())).thenReturn(FilterResponseDTO.builder().valid(Collections.singletonList(TransactionDTO.builder().timestamp(LocalDateTime.now()).amount(250.0).ceiling(300.0).remanent(50.0).build())).build());
 
         ReturnsResponseDTO response = returnsService.calculateNpsReturns(request);
 
-        assertEquals(250.0, response.getTransactionsTotalAmount());
-        assertEquals(300.0, response.getTransactionsTotalCeiling());
+        assertEquals(250.0, response.transactionsTotalAmount());
+        assertEquals(300.0, response.transactionsTotalCeiling());
     }
 }

@@ -29,8 +29,7 @@ public class TransactionControllerTest {
 
     @Test
     public void testParseTransactions() throws Exception {
-        ParseRequestDTO request = new ParseRequestDTO();
-        request.setExpenses(Collections.emptyList());
+        ParseRequestDTO request = new ParseRequestDTO(Collections.emptyList());
 
         mockMvc.perform(post("/blackrock/challenge/v1/transactions/parse")
                 .contentType(MediaType.APPLICATION_JSON)

@@ -21,16 +21,15 @@ public class TransactionServiceTest {
 
     @Test
     public void testParseTransactions() {
-        ExpenseDTO expense = new ExpenseDTO();
-        expense.setTimestamp(LocalDateTime.now());
-        expense.setAmount(1519.0);
+        LocalDateTime now = LocalDateTime.now();
+        ExpenseDTO expense = new ExpenseDTO(now, 1519.0);
 
         List<TransactionDTO> transactions = transactionService.parseTransactions(Collections.singletonList(expense));
 
         assertEquals(1, transactions.size());
         TransactionDTO transaction = transactions.get(0);
-        assertEquals(1519.0, transaction.getAmount());
-        assertEquals(1600.0, transaction.getCeiling());
-        assertEquals(81.0, transaction.getRemanent());
+        assertEquals(1519.0, transaction.amount());
+        assertEquals(1600.0, transaction.ceiling());
+        assertEquals(81.0, transaction.remanent());
     }
 }

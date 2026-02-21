@@ -29,14 +29,15 @@ public class ReturnsControllerTest {
 
     @Test
     public void testCalculateNpsReturns() throws Exception {
-        ReturnsRequestDTO request = new ReturnsRequestDTO();
-        request.setAge(29);
-        request.setWage(600000);
-        request.setInflation(5.5);
-        request.setQ(Collections.emptyList());
-        request.setP(Collections.emptyList());
-        request.setK(Collections.emptyList());
-        request.setTransactions(Collections.emptyList());
+        ReturnsRequestDTO request = ReturnsRequestDTO.builder()
+                .age(29)
+                .wage(600000)
+                .inflation(5.5)
+                .q(Collections.emptyList())
+                .p(Collections.emptyList())
+                .k(Collections.emptyList())
+                .transactions(Collections.emptyList())
+                .build();
 
         mockMvc.perform(post("/blackrock/challenge/v1/returns/nps")
                 .contentType(MediaType.APPLICATION_JSON)
