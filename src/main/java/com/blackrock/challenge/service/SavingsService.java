@@ -11,7 +11,7 @@ public class SavingsService {
     public double calculateSavings(List<ExpenseDTO> expenses) {
         double totalSavings = 0;
         for (ExpenseDTO expense : expenses) {
-            Double amount = expense.getAmount();
+            Double amount = expense.amount();
             if (amount != null) {
                 double roundedAmount = Math.ceil(amount / 100.0) * 100.0;
                 double savings = roundedAmount - amount;

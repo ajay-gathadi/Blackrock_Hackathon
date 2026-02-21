@@ -2,7 +2,6 @@
 package com.blackrock.challenge.service;
 
 import com.blackrock.challenge.dto.*;
-import com.hackathon.savingsbackend.dto.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,11 +21,11 @@ public class TransactionService {
     }
 
     private TransactionDTO parseTransaction(ExpenseDTO expense) {
-        double amount = expense.getAmount();
+        double amount = expense.amount();
         double roundedAmount = Math.ceil(amount / 100.0) * 100.0;
         double remanent = roundedAmount - amount;
         return TransactionDTO.builder()
-                .timestamp(expense.getTimestamp())
+                .timestamp(expense.timestamp())
                 .amount(amount)
                 .ceiling(roundedAmount)
                 .remanent(remanent)
@@ -41,7 +40,7 @@ public class TransactionService {
         for (TransactionDTO transaction : transactions) {
             if (!uniqueTransactions.add(transaction)) {
                 invalid.add(new InvalidTransactionDTO(transaction, "Duplicate transaction"));
-            } else if (transaction.getAmount() > wage) {
+            } else if (transaction.amount() > wage) {
                 invalid.add(new InvalidTransactionDTO(transaction, "Amount exceeds wage"));
             } else {
                 valid.add(transaction);
@@ -58,34 +57,42 @@ public class TransactionService {
         List<TransactionDTO> valid = new ArrayList<>();
         List<InvalidTransactionDTO> invalid = new ArrayList<>();
 
-        for (TransactionDTO transaction : request.getTransactions()) {
-            double remanent = transaction.getRemanent();
+        for (TransactionDTO transaction : request.transactions()) {
+            double remanent = transaction.remanent();
 
             // Apply q periods
-            List<PeriodDTO> matchingQPeriods = request.getQ().stream()
-                    .filter(q -> !transaction.getTimestamp().isBefore(q.getStart()) && !transaction.getTimestamp().isAfter(q.getEnd()))
-                    .sorted(Comparator.comparing(PeriodDTO::getStart).reversed())
+            List<PeriodDTO> matchingQPeriods = request.q().stream()
+                    .filter(q -> !transaction.timestamp().isBefore(q.start()) && !transaction.timestamp().isAfter(q.end()))
+                    .sorted(Comparator.comparing(PeriodDTO::start).reversed())
                     .collect(Collectors.toList());
 
             if (!matchingQPeriods.isEmpty()) {
-                remanent = matchingQPeriods.get(0).getFixed();
+                remanent = matchingQPeriods.get(0).fixed();
             }
 
-            // Apply p periods
-            request.getP().stream()
-                    .filter(p -> !transaction.getTimestamp().isBefore(p.getStart()) && !transaction.getTimestamp().isAfter(p.getEnd()))
-                    .forEach(p -> transaction.setRemanent(transaction.getRemanent() + p.getExtra()));
+            // Apply p periods - accumulate extras
+            for (PeriodDTO p : request.p()) {
+                if (!transaction.timestamp().isBefore(p.start()) && !transaction.timestamp().isAfter(p.end())) {
+                    remanent += p.extra();
+                }
+            }
 
-            transaction.setRemanent(remanent);
+            // Create new transaction with updated remanent
+            TransactionDTO updatedTransaction = new TransactionDTO(
+                    transaction.timestamp(),
+                    transaction.amount(),
+                    transaction.ceiling(),
+                    remanent
+            );
 
             // Apply k periods
-            boolean inAnyKPeriod = request.getK().stream()
-                    .anyMatch(k -> !transaction.getTimestamp().isBefore(k.getStart()) && !transaction.getTimestamp().isAfter(k.getEnd()));
+            boolean inAnyKPeriod = request.k().stream()
+                    .anyMatch(k -> !transaction.timestamp().isBefore(k.start()) && !transaction.timestamp().isAfter(k.end()));
 
             if (inAnyKPeriod) {
-                valid.add(transaction);
+                valid.add(updatedTransaction);
             } else {
-                invalid.add(new InvalidTransactionDTO(transaction, "Not in any k period"));
+                invalid.add(new InvalidTransactionDTO(updatedTransaction, "Not in any k period"));
             }
         }
 
@@ -95,4 +102,3 @@ public class TransactionService {
                 .build();
     }
 }
-

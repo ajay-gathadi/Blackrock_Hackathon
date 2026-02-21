@@ -1,7 +1,7 @@
+
 package com.blackrock.challenge.service;
 
 import com.blackrock.challenge.dto.*;
-import com.hackathon.savingsbackend.dto.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,38 +18,34 @@ public class ReturnsService {
 
     public ReturnsResponseDTO calculateNpsReturns(ReturnsRequestDTO request) {
 
-        FilterRequestDTO filterRequest = new FilterRequestDTO();
-        filterRequest.setQ(request.getQ());
-        filterRequest.setP(request.getP());
-        filterRequest.setK(request.getK());
-        filterRequest.setTransactions(request.getTransactions());
+        FilterRequestDTO filterRequest = new FilterRequestDTO(request.q(), request.p(), request.k(), request.transactions());
         FilterResponseDTO filteredTransactions = transactionService.filterTransactions(filterRequest);
 
 
-        double totalAmount = filteredTransactions.getValid().stream().mapToDouble(TransactionDTO::getAmount).sum();
-        double totalCeiling = filteredTransactions.getValid().stream().mapToDouble(TransactionDTO::getCeiling).sum();
+        double totalAmount = filteredTransactions.valid().stream().mapToDouble(TransactionDTO::amount).sum();
+        double totalCeiling = filteredTransactions.valid().stream().mapToDouble(TransactionDTO::ceiling).sum();
 
-        List<SavingsByDateDTO> savingsByDates = request.getK().stream().map(k -> {
-            List<TransactionDTO> transactionsInK = filteredTransactions.getValid().stream()
-                    .filter(t -> !t.getTimestamp().isBefore(k.getStart()) && !t.getTimestamp().isAfter(k.getEnd()))
-                    .collect(Collectors.toList());
+        List<SavingsByDateDTO> savingsByDates = request.k().stream().map(k -> {
+            List<TransactionDTO> transactionsInK = filteredTransactions.valid().stream()
+                    .filter(t -> !t.timestamp().isBefore(k.start()) && !t.timestamp().isAfter(k.end()))
+                    .toList();
 
-            double amountInK = transactionsInK.stream().mapToDouble(TransactionDTO::getRemanent).sum();
-            int years = 60 - request.getAge();
+            double amountInK = transactionsInK.stream().mapToDouble(TransactionDTO::remanent).sum();
+            int years = 60 - request.age();
             if (years <= 0) {
                 years = 5;
             }
 
             double finalAmount = amountInK * Math.pow(1 + 0.0711, years);
-            double realValue = finalAmount / Math.pow(1 + request.getInflation() / 100, years);
+            double realValue = finalAmount / Math.pow(1 + request.inflation() / 100, years);
             double profits = realValue - amountInK;
 
-            double npsDeduction = Math.min(amountInK, Math.min(0.1 * request.getWage(), 200000));
-            double taxBenefit = calculateTax(request.getWage()) - calculateTax(request.getWage() - npsDeduction);
+            double npsDeduction = Math.min(amountInK, Math.min(0.1 * request.wage(), 200000));
+            double taxBenefit = calculateTax(request.wage()) - calculateTax(request.wage() - npsDeduction);
 
             return SavingsByDateDTO.builder()
-                    .start(k.getStart())
-                    .end(k.getEnd())
+                    .start(k.start())
+                    .end(k.end())
                     .amount(amountInK)
                     .profits(profits)
                     .taxBenefit(taxBenefit)
@@ -65,34 +61,30 @@ public class ReturnsService {
 
 
     public ReturnsResponseDTO calculateIndexReturns(ReturnsRequestDTO request) {
-        FilterRequestDTO filterRequest = new FilterRequestDTO();
-        filterRequest.setQ(request.getQ());
-        filterRequest.setP(request.getP());
-        filterRequest.setK(request.getK());
-        filterRequest.setTransactions(request.getTransactions());
+        FilterRequestDTO filterRequest = new FilterRequestDTO(request.q(), request.p(), request.k(), request.transactions());
         FilterResponseDTO filteredTransactions = transactionService.filterTransactions(filterRequest);
 
-        double totalAmount = filteredTransactions.getValid().stream().mapToDouble(TransactionDTO::getAmount).sum();
-        double totalCeiling = filteredTransactions.getValid().stream().mapToDouble(TransactionDTO::getCeiling).sum();
+        double totalAmount = filteredTransactions.valid().stream().mapToDouble(TransactionDTO::amount).sum();
+        double totalCeiling = filteredTransactions.valid().stream().mapToDouble(TransactionDTO::ceiling).sum();
 
-        List<SavingsByDateDTO> savingsByDates = request.getK().stream().map(k -> {
-            List<TransactionDTO> transactionsInK = filteredTransactions.getValid().stream()
-                    .filter(t -> !t.getTimestamp().isBefore(k.getStart()) && !t.getTimestamp().isAfter(k.getEnd()))
+        List<SavingsByDateDTO> savingsByDates = request.k().stream().map(k -> {
+            List<TransactionDTO> transactionsInK = filteredTransactions.valid().stream()
+                    .filter(t -> !t.timestamp().isBefore(k.start()) && !t.timestamp().isAfter(k.end()))
                     .collect(Collectors.toList());
 
-            double amountInK = transactionsInK.stream().mapToDouble(TransactionDTO::getRemanent).sum();
-            int years = 60 - request.getAge();
+            double amountInK = transactionsInK.stream().mapToDouble(TransactionDTO::remanent).sum();
+            int years = 60 - request.age();
             if (years <= 0) {
                 years = 5;
             }
 
             double finalAmount = amountInK * Math.pow(1 + 0.1449, years);
-            double realValue = finalAmount / Math.pow(1 + request.getInflation() / 100, years);
+            double realValue = finalAmount / Math.pow(1 + request.inflation() / 100, years);
             double profits = realValue - amountInK;
 
             return SavingsByDateDTO.builder()
-                    .start(k.getStart())
-                    .end(k.getEnd())
+                    .start(k.start())
+                    .end(k.end())
                     .amount(amountInK)
                     .profits(profits)
                     .taxBenefit(0)

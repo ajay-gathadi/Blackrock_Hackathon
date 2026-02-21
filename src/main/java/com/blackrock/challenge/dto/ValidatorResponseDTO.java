@@ -1,13 +1,24 @@
 package com.blackrock.challenge.dto;
 
-import lombok.Builder;
-import lombok.Data;
-
 import java.util.List;
 
-@Data
-@Builder
-public class ValidatorResponseDTO {
-    private List<TransactionDTO> valid;
-    private List<InvalidTransactionDTO> invalid;
+public record ValidatorResponseDTO(
+    List<TransactionDTO> valid,
+    List<InvalidTransactionDTO> invalid
+) {
+    public static ValidatorResponseDTOBuilder builder() {
+        return new ValidatorResponseDTOBuilder();
+    }
+
+    public static class ValidatorResponseDTOBuilder {
+        private List<TransactionDTO> valid;
+        private List<InvalidTransactionDTO> invalid;
+
+        public ValidatorResponseDTOBuilder valid(List<TransactionDTO> valid) { this.valid = valid; return this; }
+        public ValidatorResponseDTOBuilder invalid(List<InvalidTransactionDTO> invalid) { this.invalid = invalid; return this; }
+
+        public ValidatorResponseDTO build() {
+            return new ValidatorResponseDTO(valid, invalid);
+        }
+    }
 }

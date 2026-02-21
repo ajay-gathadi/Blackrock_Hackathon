@@ -25,13 +25,13 @@ public class TransactionController {
 
     @PostMapping("/parse")
     public ResponseEntity<List<TransactionDTO>> parseTransactions(@RequestBody ParseRequestDTO request) {
-        List<TransactionDTO> transactions = transactionService.parseTransactions(request.getExpenses());
+        List<TransactionDTO> transactions = transactionService.parseTransactions(request.expenses());
         return ResponseEntity.ok(transactions);
     }
 
     @PostMapping("/validator")
     public ResponseEntity<ValidatorResponseDTO> validateTransactions(@RequestBody ValidatorRequestDTO request) {
-        ValidatorResponseDTO response = transactionService.validateTransactions(request.getWage(), request.getTransactions());
+        ValidatorResponseDTO response = transactionService.validateTransactions(request.wage(), request.transactions());
         return ResponseEntity.ok(response);
     }
 
